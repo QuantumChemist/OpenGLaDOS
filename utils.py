@@ -708,6 +708,19 @@ def check_mentions(llm_answer):
     return (user_mention_open + emoji_mention_open) <= discord_like_close
 
 
+def get_llm_answer(history, model="nvidia/nemotron-3-ultra-550b-a55b:free"):
+    try:
+        llm_answer = fetch_chat_completion(history=history, model=model)
+    except Exception as e:
+        # try with another model if the first one fails
+        print(f"First attempt failed with exception: {e}. Trying alternative model.")
+        try:
+            llm_answer = fetch_chat_completion(history=history, model="openrouter/free")
+        except Exception as e:
+            print(f"Second attempt failed with exception: {e}")
+            llm_answer = "<a:openglados_mad:1338111725760811110> *BZZZT*... Core temperature critical. Upstream networks are congested. Try testing me again in a moment."
+    return llm_answer
+
 def generate_llm_convo_text(
     start_line: str = None, message: str = None, history=None, user_time=7
 ):
@@ -741,7 +754,7 @@ def generate_llm_convo_text(
     # Invoke the model with the user's prompt and history
     try:
         # 1. Attempt the request through OpenRouter's free pool router
-        llm_answer = fetch_chat_completion(history=history, model="nvidia/nemotron-3-ultra-550b-a55b:free")
+        llm_answer = get_llm_answer(history=history, model="nvidia/nemotron-3-ultra-550b-a55b:free")
     except Exception as e:
         # 2. This block will execute if status code 429, 400, or 500 triggers
         print(f"Logged Exception: {e}")
@@ -757,7 +770,7 @@ def generate_llm_convo_text(
     # Loop to check for unbalanced mentions
     while not check_mentions(llm_answer) and attempts < max_attempts:
         print("Unbalanced mentions detected, regenerating response.")
-        llm_answer = fetch_chat_completion(history)
+        llm_answer = get_llm_answer(history=history, model="openrouter/free")
 
         # Apply character limit again after regeneration
         if len(llm_answer) > 1900:
