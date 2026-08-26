@@ -3,7 +3,7 @@ d62f7ca fix: adjust formatting of debugging output for model used in fetch_chat_
 41273ff fix: extract model used by OpenRouter in fetch_chat_completion and return response content
 777f88e fix: clarify comment on error handling for fetch_chat_completion in generate_llm_convo_text
 675cefc fix: improve error handling in fetch_chat_completion and generate_llm_convo_text
-6243b2e fix: update model reference in fetch_chat_completion to use openrouter/free
+6243b2e fix: update model reference in fetch_chat_completion to use nvidia/nemotron-3-ultra-550b-a55b:free
 12fa3bf fix: enhance error handling in generate_llm_convo_text for model fallback
 755e435 fix: update model reference in fetch_chat_completion call to use specific model
 77aeab8 fix: update model references in fetch_chat_completion calls for consistency

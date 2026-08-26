@@ -430,7 +430,7 @@ async def render_certificate_playwright(url: str, output_path: str):
 # Updated function for OpenRouter chat completion with message history
 def fetch_chat_completion(
     history,
-    model: str = "openrouter/free",  # Default to 100% Free Google model
+    model: str = "nvidia/nemotron-3-ultra-550b-a55b:free",  # Default to 100% Free Google model
     max_tokens=475,
     text="Your initial text here",
 ):
@@ -741,7 +741,7 @@ def generate_llm_convo_text(
     # Invoke the model with the user's prompt and history
     try:
         # 1. Attempt the request through OpenRouter's free pool router
-        llm_answer = fetch_chat_completion(history=history, model="openrouter/free")
+        llm_answer = fetch_chat_completion(history=history, model="nvidia/nemotron-3-ultra-550b-a55b:free")
     except Exception as e:
         # 2. This block will execute if status code 429, 400, or 500 triggers
         print(f"Logged Exception: {e}")
