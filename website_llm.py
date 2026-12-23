@@ -120,7 +120,7 @@ async def _generate(prompt, parse, attempts=4):
 
 
 async def build_website(extra=""):
-    """Gibt beide Dateien zurück oder wirft einen Fehler."""
+    """Return both HTML and CSS files or raise an error."""
     html = await _generate(HTML_TASK.format(extra=extra or "none"), parse_html)
     css = await _generate(CSS_TASK.format(html=html), parse_css)
     return {"openglados/index.html": html, "openglados/style.css": css}
