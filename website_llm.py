@@ -36,7 +36,6 @@ also on phones. Use only selectors that match this HTML. Stay under 150 lines.
 
 {html}"""
 
-# Die Uhr kommt von uns, damit kein Modell sie kaputt machen kann
 CLOCK = """<script>
 const tick = () => { const e = document.getElementById('jst');
   if (e) e.textContent = new Date().toLocaleString('en-GB', {timeZone: 'Asia/Tokyo'}); };
