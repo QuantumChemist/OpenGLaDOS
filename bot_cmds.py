@@ -841,7 +841,7 @@ class BotCommands(commands.Cog):
 
             REPO_NAME = "QuantumChemist/QuantumChemist.github.io"
             FILE_PATH_HTML = "openglados/index.html"
-            FILE_PATH_CSS = "openglados/styles.css"
+            FILE_PATH_CSS = "openglados/style.css"
             index_html = """<!DOCTYPE html>
 <html>
 <head>
