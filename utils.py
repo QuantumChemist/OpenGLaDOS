@@ -721,6 +721,7 @@ def get_llm_answer(history, model="nvidia/nemotron-3-ultra-550b-a55b:free"):
             llm_answer = "<a:openglados_mad:1338111725760811110> *BZZZT*... Core temperature critical. Upstream networks are congested. Try testing me again in a moment."
     return llm_answer
 
+
 def generate_llm_convo_text(
     start_line: str = None, message: str = None, history=None, user_time=7
 ):
@@ -754,7 +755,9 @@ def generate_llm_convo_text(
     # Invoke the model with the user's prompt and history
     try:
         # 1. Attempt the request through OpenRouter's free pool router
-        llm_answer = get_llm_answer(history=history, model="nvidia/nemotron-3-ultra-550b-a55b:free")
+        llm_answer = get_llm_answer(
+            history=history, model="nvidia/nemotron-3-ultra-550b-a55b:free"
+        )
     except Exception as e:
         # 2. This block will execute if status code 429, 400, or 500 triggers
         print(f"Logged Exception: {e}")

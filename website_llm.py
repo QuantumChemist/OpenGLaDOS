@@ -84,14 +84,18 @@ def _strip_noise(text):
 
 
 def parse_html(text):
-    match = re.search(r"<!DOCTYPE html>.*</html>", _strip_noise(text), flags=re.S | re.I)
+    match = re.search(
+        r"<!DOCTYPE html>.*</html>", _strip_noise(text), flags=re.S | re.I
+    )
     if not match or not re.search(r"</body>", match.group(0), flags=re.I):
         raise ValueError("no complete HTML document")
     html = match.group(0)
     if not re.search(r"""href=["']style\.css["']""", html):
         if "</head>" not in html:
             raise ValueError("no </head> for the stylesheet")
-        html = html.replace("</head>", '<link rel="stylesheet" href="style.css">\n</head>', 1)
+        html = html.replace(
+            "</head>", '<link rel="stylesheet" href="style.css">\n</head>', 1
+        )
     return re.sub(r"</body>", lambda m: CLOCK + m.group(0), html, count=1, flags=re.I)
 
 
