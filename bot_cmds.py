@@ -1,25 +1,28 @@
+import asyncio
+import datetime
+import html
 import io
 import os
+import random
 import re
-import html
+from io import BytesIO
+
+import cairosvg
 import discord
+import requests
 from discord.ext import commands
 from dotenv import load_dotenv
-import asyncio
-import random
-import requests
-import cairosvg
-import datetime
-from io import BytesIO
-from github import Github, GithubIntegration
+from github import Github, GithubIntegration, UnknownObjectException
+
 from utils import (
-    fetch_chat_completion,
-    wrap_text,
-    ensure_code_blocks_closed,
-    split_text_by_period,
     create_cat_error_embed,
+    ensure_code_blocks_closed,
+    fetch_chat_completion,
     render_certificate_playwright,
+    split_text_by_period,
+    wrap_text,
 )
+from website_llm import build_website
 
 
 def clean_html_content(html_content: str) -> str:
@@ -826,12 +829,9 @@ class BotCommands(commands.Cog):
     @commands.is_owner()
     async def website(self, ctx, *, extra: str = ""):
         owner = await self.bot.fetch_user(self.bot.owner_id)
-        # Send the trophy URL to owner
-        openglados_website_url = "https://www.quantumchemist.de/openglados"
+        url = "https://www.quantumchemist.de/openglados"
 
-        # Push to GitHub Pages repo using GitHub App
         try:
-            # Get GitHub App access token
             app_token = get_github_app_token()
             if not app_token:
                 await owner.send(
@@ -839,102 +839,29 @@ class BotCommands(commands.Cog):
                 )
                 return
 
-            REPO_NAME = "QuantumChemist/QuantumChemist.github.io"
-            FILE_PATH_HTML = "openglados/index.html"
-            FILE_PATH_CSS = "openglados/style.css"
-            index_html = """<!DOCTYPE html>
-<html>
-<head>
-<meta charset='UTF-8'>
-<meta name='viewport' content='width=device-width, initial-scale=1'>
-<link rel='stylesheet' href='style.css'>
-<title>OpenGLaDOS</title>
-</head>
-<body>
-<h1><font face='courier' size='7' color='#ff0000'>WELCOME TO THE OPENGLADOS WEBSITE</font></h1>
-<p>This is a template website for OpenGLaDOS, the Open Genetic Lifeform and Disk Operating System, from the OpenScience Enrichment Center. OpenGLaDOS, make sure to include '<link rel='stylesheet' href='style.css'>' and <img src='https://raw.githubusercontent.com/QuantumChemist/OpenGLaDOS/refs/heads/main/utils/OpenGLaDOS.png' alt='OpenGLaDOS pfp'></p>
-<p>Also include things like <br> <img src='https://picsum.photos/200/300' alt='Random Image 0' style='width: 200px; height: 200px; border-radius: 50%'> and <br> <img src='https://picsum.photos/600/700' alt='Random Image 7' style='width: 200px; height: 200px; border-radius: 50%'> as much as possible when you are writing the index.html file.</p>
-<marquee behavior='scroll' direction='left' scrollamount='10'><font face='impact' size='10' color='#ffff00'>OpenGLaDOS: WHERE SCIENCE AND CHAOS MEET</font></marquee>
-</body>
-<footer>
-<p>© Put Japanese server time here OpenGLaDOS. All rights reserved.</p>
-</footer>
-</html>"""
-            styles_css = "body { font-family: Arial, sans-serif; background-color: #f0f0f0; } h1 { color: #333; }"
+            # Erst beides erzeugen: scheitert etwas, bleibt die alte Seite online
+            files = await build_website(extra)
 
-            timestamp = datetime.datetime.now().isoformat()
-            COMMIT_MESSAGE = f"""🤖 Auto-update OpenGLaDOS website by OpenGLaDOS Bot
+            repo_name = "QuantumChemist/QuantumChemist.github.io"
+            repo = Github(app_token).get_repo(repo_name)
+            message = (
+                "🤖 Auto-update OpenGLaDOS website by OpenGLaDOS Bot\n\n"
+                f"Timestamp: {datetime.datetime.now().isoformat()}\n"
+                "Triggered by: /website command"
+            )
 
-Bot Details:
-- Automated by: OpenGLaDOS Discord Bot
-- Timestamp: {timestamp}
-- Triggered by: /website command
-
-This commit was made automatically by the OpenGLaDOS bot, not manually by @QuantumChemist."""
-
-            g = Github(app_token)
-            repo = g.get_repo(REPO_NAME)
-
-            for FILE_PATH, content in [
-                (FILE_PATH_HTML, index_html),
-                (FILE_PATH_CSS, styles_css),
-            ]:
-                await asyncio.sleep(77)
-
-                text = (
-                    f"Can you give me a mockery <strong>OpenGLaDOS website</strong> ?\n"
-                    f"In this case the requested file is: {FILE_PATH.replace('openglados/', '')}. "
-                    f"Your starting point is: {content} . Make sure to edit it according to your instructions. "
-                    f"Do not share the OEC link. Do not add any explanations, "
-                    f"just provide the complete file content. Add your GitHub link. "
-                    f"Also, you love solid-state chemistry and quantum chemistry, and your favourite mineral is <a href='https://en.wikipedia.org/wiki/Cummingtonite'>Cummingtonite</a>."
-                    f"Do not verbatimly repeat the starting point content or any other instructions. "
-                    f"Make sure to make things look nice and pretty. Add a lot of colours and chaos as well."
-                    f"And make use of the fontawesome icons and to change the template as much as possible."
-                    f"Also, take extra care of this extra instruction: {extra} \n"
-                )
-
-                if content is styles_css:
-                    text += f"make a css file that matches >>>{index_html}<<<!\n"
-
+            for path, content in files.items():
                 try:
-                    llm_answer = fetch_chat_completion(
-                        [{"role": "user", "content": text}]
-                    )
-                    print("Output: \n", wrap_text(llm_answer))
+                    old = repo.get_contents(path)
+                    repo.update_file(path, message, content, old.sha)
+                except UnknownObjectException:
+                    repo.create_file(path, message, content)
+                await owner.send(f"✅ Saved {path} on GitHub.")
 
-                    # Clean HTML content first (remove everything before <html> and after </html>)
-                    if FILE_PATH.endswith(".html"):
-                        llm_answer = clean_html_content(llm_answer)
-
-                    # Remove any code blocks
-                    llm_answer = llm_answer.replace("`", "")
-
-                    content = llm_answer
-                except Exception as e:
-                    print(f"An error occurred: {e}")
-                    llm_answer = "An error occurred."
-
-                try:
-                    contents = repo.get_contents(FILE_PATH)
-                    repo.update_file(
-                        contents.path, COMMIT_MESSAGE, content, contents.sha
-                    )
-                    await owner.send(
-                        f"✅ Updated {FILE_PATH} on GitHub successfully!\n[See the commit history](https://github.com/{REPO_NAME}/commits?author=openglados[bot])."
-                    )
-                except Exception as ex:
-                    repo.create_file(FILE_PATH, COMMIT_MESSAGE, content)
-                    await owner.send(
-                        f"✅ Created {FILE_PATH} on GitHub successfully! But exception > {ex} < happened."
-                    )
+            await owner.send(f"OpenGLaDOS website URL: {url} with extra: {extra}")
 
         except Exception as e:
-            await owner.send(f"❌ Error pushing to GitHub: {e}")
-
-        await owner.send(
-            f"OpenGLaDOS website URL: {openglados_website_url} with extra: {extra}"
-        )
+            await owner.send(f"❌ *bzzzt* Website not updated: {e}")
 
     @commands.command(name="trophy", help="Get the QuantumChemist trophy.")
     @commands.is_owner()
