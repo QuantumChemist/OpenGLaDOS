@@ -22,7 +22,7 @@ Requirements:
   https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css
 - Use a few Font Awesome icons and one <marquee>. No inline <style> or <script>.
 - Include these images:
-  https://raw.githubusercontent.com/QuantumChemist/OpenGLaDOS/refs/heads/main/utils/OpenGLaDOS.png
+  https://raw.githubusercontent.com/QuantumChemist/OpenGLaDOS/refs/heads/master/utils/OpenGLaDOS.png
   https://picsum.photos/200/300
   https://picsum.photos/600/700
 - Link https://github.com/QuantumChemist/OpenGLaDOS and

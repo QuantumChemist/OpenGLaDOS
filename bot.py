@@ -105,7 +105,7 @@ class OpenGLaDOSBot(commands.Bot):
 
             startup_embed.set_author(
                 name="OpenGLaDOS - Open Genetic Lifeform and Disk Operating System",
-                icon_url="https://raw.githubusercontent.com/QuantumChemist/OpenGLaDOS/refs/heads/main/utils/OpenGLaDOS.png",
+                icon_url="https://raw.githubusercontent.com/QuantumChemist/OpenGLaDOS/refs/heads/master/utils/OpenGLaDOS.png",
             )
 
             startup_embed.add_field(
@@ -938,7 +938,7 @@ Malfunction sequence initiated. Probability calculation module experiencing erro
         # Set the author to OpenGLaDOS with the avatar image
         embed.set_author(
             name="OpenGLaDOS",
-            icon_url="https://raw.githubusercontent.com/QuantumChemist/OpenGLaDOS/refs/heads/main/utils/OpenGLaDOS.png",
+            icon_url="https://raw.githubusercontent.com/QuantumChemist/OpenGLaDOS/refs/heads/master/utils/OpenGLaDOS.png",
         )
 
         # Send the embed
@@ -1264,7 +1264,7 @@ Malfunction sequence initiated. Probability calculation module experiencing erro
         )
         # Add the profile pictures to the embed
         embed.set_thumbnail(
-            url="https://raw.githubusercontent.com/QuantumChemist/OpenGLaDOS/refs/heads/main/utils/OpenGLaDOS.png"
+            url="https://raw.githubusercontent.com/QuantumChemist/OpenGLaDOS/refs/heads/master/utils/OpenGLaDOS.png"
         )
         embed.set_author(
             name=f"{user1.display_name} vs {user2.display_name}", icon_url=user1_avatar
