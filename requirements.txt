@@ -19,4 +19,4 @@ PyGithub
 PyJWT
 cryptography
 playwright
-github
+pygithub
