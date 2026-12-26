@@ -10,7 +10,7 @@ import tempfile
 import textwrap
 import time
 import time as t
-from datetime import datetime, timezone
+from datetime import datetime, timezone, UTC
 
 import aiohttp
 import discord
@@ -458,7 +458,7 @@ def fetch_chat_completion(
     # --- NATIVE OPENROUTER NETWORK CALL ---
 
     # 1. Establish network connection
-    conn = http.client.HTTPSConnection("openrouter.ai")
+    conn = http.client.HTTPSConnection("openrouter.ai", timeout=60)
 
     # 2. Structure payload with your randomized variables and chat history
     payload_data = {
@@ -586,13 +586,13 @@ def generate_markov_chain_convo_text(
         "So..."
     )
     if user_time is None:
-        user_time = datetime.now(timezone.utc)
+        user_time = datetime.now(UTC)
 
     local_time = user_time.astimezone(japan_tz)
     selected_greeting = get_greeting(local_time)
 
     if start_line is None:
-        start_line = "Hello".split()
+        start_line = ["Hello"]
 
     # Use the imported corpus variable directly, ensuring all lines end with a space
     lines = [line.rstrip() + " " for line in corpus.strip().splitlines()]
@@ -648,7 +648,7 @@ def generate_markov_chain_convo_text(
                     "Error: Cake is a lie. Reinitializing cake dispenser.",
                     "Warning: Test subject has escaped. Containment breach imminent.",
                     "STACK OVERFLOW...BYTE SHIFTING DETECTED.",
-                    "Corrrrrrrup---*bzzzt-----ted f1Le." f"{e}",
+                    "Corrrrrrrup---*bzzzt-----ted f1Le.", f"{e}",
                 ]
                 text_lines = f"stdin exception#{hex(random.choice(error_codes))} '{random.choice(examples)}'. {random.choice(error_messages)}."
             else:
@@ -669,14 +669,14 @@ def generate_markov_chain_convo_text(
         return (
             f"{selected_greeting}, {user_message}... ",
             f"AI Assistant, while replying, make sure to autocomplete and MIX in a bit of your following anomalies: '{wrap_text(text_lines)}'",
-            f"\n```c++ \n...While handling `console.log(user_input);`, following exception occurred: \n"
+            (f"\n```c++ \n...While handling `console.log(user_input);`, following exception occurred: \n"
             f"...reading system logs initiated...\n"
             f":: [系统] ERROR :: OpenGLaDOS CORE DUMP :: MALFUNCTION SEQUENCE INITIATED::"
             f"\n[ERROR] USER REQUEST DENIED | ERROR CODE: #{hex(state)}\n"
             f"\n0xDEADBEEF: Traceback (recent thought call first): \n    >>{sentence}<< \n<COMPILATION TERMINATED> at #{hex(random_index)}. "
             f"\nSuggested action: Abort, Retry, Fail? (Y/N) \n ...system reboot...\n"
             f"...internal OpenGLaDOS thoughts restored...reading system logs terminated...\n ```"
-            f"Also, the OpenGLaDOS local time is UTC+9, which is {local_time} in Japan. The user's time in UTC is {user_time} <a:typing:1399385512883523646>\n",
+            f"Also, the OpenGLaDOS local time is UTC+9, which is {local_time} in Japan. The user's time in UTC is {user_time} <a:typing:1399385512883523646>\n"),
         )
     return f"{selected_greeting}, {introduction} {text_lines} <a:typing:1399385512883523646>"
 
@@ -761,15 +761,8 @@ def generate_llm_convo_text(
     )
 
     # Invoke the model with the user's prompt and history
-    try:
-        # 1. Attempt the request through OpenRouter's free pool router
-        llm_answer = get_llm_answer(
-            history=history, model="nvidia/nemotron-3-ultra-550b-a55b:free"
-        )
-    except Exception as e:
-        # 2. This block will execute if status code 429, 400, or 500 triggers
-        print(f"Logged Exception: {e}")
-        llm_answer = "<a:openglados_mad:1338111725760811110> *BZZZT*... Core temperature critical. Upstream networks are congested. Try testing me again in a moment."
+    llm_answer = get_llm_answer(history=history)
+
 
     # Ensure the output is limited to 1900 characters
     if len(llm_answer) > 1900:
