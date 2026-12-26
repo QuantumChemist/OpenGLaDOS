@@ -437,7 +437,7 @@ async def render_certificate_playwright(url: str, output_path: str):
 def fetch_chat_completion(
     history,
     model: str = "nvidia/nemotron-3-ultra-550b-a55b:free",  # Default to 100% Free Google model
-    max_tokens=1500,
+    max_tokens=3500,
     text="Your initial text here",
 ):
     # Add the assistant's initial message to the beginning of the history
@@ -467,6 +467,7 @@ def fetch_chat_completion(
         "max_tokens": max_tokens,
         "temperature": temperature,
         "frequency_penalty": frequency_penalty,
+        "reasoning": {"effort": "low"},
     }
 
     # 3. Secure headers using your OpenRouter token
