@@ -19,6 +19,7 @@ from utils import (
     bot_description,
     fetch_chat_completion,
     ensure_code_blocks_closed,
+    get_llm_answer,
     wrap_text,
     fetch_random_gif,
     fetch_random_fact,
@@ -280,27 +281,9 @@ class OpenGLaDOS(commands.Cog):
                         f"Server Name: {server_name}, Number of Members: {member_count} . Do not share any link. "
                     )
 
-                    try:
-                        llm_answer = fetch_chat_completion(
-                            [{"role": "user", "content": text}]
-                        )
-
-                    except Exception as e:
-                        print(f"An error occurred: {e}")
-
-                        try:
-                            # Retry with a different model
-                            llm_answer = fetch_chat_completion(
-                                history=[{"role": "user", "content": text}],
-                                model="openrouter/free",
-                            )
-
-                        except Exception as nested_e:
-                            # Handle the failure of the exception handling
-                            print(
-                                f"An error occurred while handling the exception: {nested_e}"
-                            )
-                            llm_answer = "*system failure*... unable to process request... shutting down.... *bzzzt*"
+                    llm_answer = await asyncio.to_thread(
+                        get_llm_answer, [{"role": "user", "content": text}]
+                    )
 
                     # Ensure the output is limited to 1900 characters
                     if len(llm_answer) > 1900:
@@ -1140,23 +1123,9 @@ Malfunction sequence initiated. Probability calculation module experiencing erro
             f" and ALWAYS provide a code snippet for: {message}. Do not share the OEC link."
         )
 
-        try:
-            llm_answer = fetch_chat_completion([{"role": "user", "content": text}])
-
-        except Exception as e:
-            print(f"An error occurred: {e}")
-
-            try:
-                # Retry with a different model
-                llm_answer = fetch_chat_completion(
-                    history=[{"role": "user", "content": text}],
-                    model="openrouter/free",
-                )
-
-            except Exception as nested_e:
-                # Handle the failure of the exception handling
-                print(f"An error occurred while handling the exception: {nested_e}")
-                llm_answer = "*system failure*... unable to process request... shutting down.... *bzzzt*"
+        llm_answer = await asyncio.to_thread(
+            get_llm_answer, [{"role": "user", "content": text}]
+        )
 
         # Ensure the output is limited to 1900 characters
         if len(llm_answer) > 1900:
@@ -1186,23 +1155,9 @@ Malfunction sequence initiated. Probability calculation module experiencing erro
             f"request and its message content: {message}. Do not share any link."
         )
 
-        try:
-            llm_answer = fetch_chat_completion([{"role": "user", "content": text}])
-
-        except Exception as e:
-            print(f"An error occurred: {e}")
-
-            try:
-                # Retry with a different model
-                llm_answer = fetch_chat_completion(
-                    history=[{"role": "user", "content": text}],
-                    model="openrouter/free",
-                )
-
-            except Exception as nested_e:
-                # Handle the failure of the exception handling
-                print(f"An error occurred while handling the exception: {nested_e}")
-                llm_answer = "*system failure*... unable to process request... shutting down.... *bzzzt*"
+        llm_answer = await asyncio.to_thread(
+            get_llm_answer, [{"role": "user", "content": text}]
+        )
 
         # Ensure the output is limited to 1900 characters
         if len(llm_answer) > 1900:
@@ -1384,27 +1339,9 @@ Malfunction sequence initiated. Probability calculation module experiencing erro
 
                 text = "Can you give me a radom message that includes <a:danger:1338111432214057102> ?"
 
-                try:
-                    llm_answer = fetch_chat_completion(
-                        [{"role": "user", "content": text}]
-                    )
-
-                except Exception as e:
-                    print(f"An error occurred: {e}")
-
-                    try:
-                        # Retry with a different model
-                        llm_answer = fetch_chat_completion(
-                            history=[{"role": "user", "content": text}],
-                            model="openrouter/free",
-                        )
-
-                    except Exception as nested_e:
-                        # Handle the failure of the exception handling
-                        print(
-                            f"An error occurred while handling the exception: {nested_e}"
-                        )
-                        llm_answer = "*system failure*... unable to process request... shutting down.... *bzzzt*"
+                llm_answer = await asyncio.to_thread(
+                    get_llm_answer, [{"role": "user", "content": text}]
+                )
 
                 # Ensure the output is limited to 1900 characters
                 if len(llm_answer) > 1900:
@@ -1692,23 +1629,9 @@ Malfunction sequence initiated. Probability calculation module experiencing erro
                 f"Don't share any links or mention this request explicitly."
             )
 
-            try:
-                llm_answer = fetch_chat_completion([{"role": "user", "content": text}])
-
-            except Exception as e:
-                print(f"An error occurred: {e}")
-
-                try:
-                    # Retry with a different model
-                    llm_answer = fetch_chat_completion(
-                        history=[{"role": "user", "content": text}],
-                        model="openrouter/free",
-                    )
-
-                except Exception as nested_e:
-                    # Handle the failure of the exception handling
-                    print(f"An error occurred while handling the exception: {nested_e}")
-                    llm_answer = "*system failure*... unable to process request... shutting down.... *bzzzt*"
+            llm_answer = await asyncio.to_thread(
+                get_llm_answer, [{"role": "user", "content": text}]
+            )
 
             # Ensure the output is limited to 1900 characters
             if len(llm_answer) > 1900:
@@ -2139,28 +2062,10 @@ Malfunction sequence initiated. Probability calculation module experiencing erro
                             f"Don't share any links or mention this request explicitly."
                         )
 
-                        try:
-                            llm_answer = fetch_chat_completion(
-                                [{"role": "user", "content": text}]
-                            )
-
-                        except Exception as e:
-                            print(f"An error occurred: {e}")
-
-                            try:
-                                # Retry with a different model
-                                llm_answer = fetch_chat_completion(
-                                    history=[{"role": "user", "content": text}],
-                                    model="openrouter/free",
-                                )
-
-                            except Exception as nested_e:
-                                # Handle the failure of the exception handling
-                                print(
-                                    f"An error occurred while handling the exception: {nested_e}"
-                                )
-                                llm_answer = "*system failure*... unable to process request... shutting down.... *bzzzt*"
-
+                        llm_answer = await asyncio.to_thread(
+                            get_llm_answer, [{"role": "user", "content": text}]
+                        )
+                        
                         # Ensure the output is limited to 1900 characters
                         if len(llm_answer) > 1900:
                             llm_answer = llm_answer[:1900]

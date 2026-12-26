@@ -18,6 +18,7 @@ from utils import (
     create_cat_error_embed,
     ensure_code_blocks_closed,
     fetch_chat_completion,
+    get_llm_answer,
     render_certificate_playwright,
     split_text_by_period,
     wrap_text,
@@ -499,7 +500,7 @@ class BotCommands(commands.Cog):
         )
 
         try:
-            llm_answer = fetch_chat_completion([{"role": "user", "content": text}])
+            llm_answer = await asyncio.to_thread(get_llm_answer, [{"role": "user", "content": text}])
             # Ensure the output is limited to 1900 characters
             if len(llm_answer) > 1900:
                 llm_answer = llm_answer[:1900]
