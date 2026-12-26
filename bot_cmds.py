@@ -499,7 +499,9 @@ class BotCommands(commands.Cog):
         )
 
         try:
-            llm_answer = await asyncio.to_thread(get_llm_answer, [{"role": "user", "content": text}])
+            llm_answer = await asyncio.to_thread(
+                get_llm_answer, [{"role": "user", "content": text}]
+            )
             # Ensure the output is limited to 1900 characters
             if len(llm_answer) > 1900:
                 llm_answer = llm_answer[:1900]

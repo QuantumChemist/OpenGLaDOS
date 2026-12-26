@@ -648,7 +648,8 @@ def generate_markov_chain_convo_text(
                     "Error: Cake is a lie. Reinitializing cake dispenser.",
                     "Warning: Test subject has escaped. Containment breach imminent.",
                     "STACK OVERFLOW...BYTE SHIFTING DETECTED.",
-                    "Corrrrrrrup---*bzzzt-----ted f1Le.", f"{e}",
+                    "Corrrrrrrup---*bzzzt-----ted f1Le.",
+                    f"{e}",
                 ]
                 text_lines = f"stdin exception#{hex(random.choice(error_codes))} '{random.choice(examples)}'. {random.choice(error_messages)}."
             else:
@@ -669,14 +670,16 @@ def generate_markov_chain_convo_text(
         return (
             f"{selected_greeting}, {user_message}... ",
             f"AI Assistant, while replying, make sure to autocomplete and MIX in a bit of your following anomalies: '{wrap_text(text_lines)}'",
-            (f"\n```c++ \n...While handling `console.log(user_input);`, following exception occurred: \n"
-            f"...reading system logs initiated...\n"
-            f":: [系统] ERROR :: OpenGLaDOS CORE DUMP :: MALFUNCTION SEQUENCE INITIATED::"
-            f"\n[ERROR] USER REQUEST DENIED | ERROR CODE: #{hex(state)}\n"
-            f"\n0xDEADBEEF: Traceback (recent thought call first): \n    >>{sentence}<< \n<COMPILATION TERMINATED> at #{hex(random_index)}. "
-            f"\nSuggested action: Abort, Retry, Fail? (Y/N) \n ...system reboot...\n"
-            f"...internal OpenGLaDOS thoughts restored...reading system logs terminated...\n ```"
-            f"Also, the OpenGLaDOS local time is UTC+9, which is {local_time} in Japan. The user's time in UTC is {user_time} <a:typing:1399385512883523646>\n"),
+            (
+                f"\n```c++ \n...While handling `console.log(user_input);`, following exception occurred: \n"
+                f"...reading system logs initiated...\n"
+                f":: [系统] ERROR :: OpenGLaDOS CORE DUMP :: MALFUNCTION SEQUENCE INITIATED::"
+                f"\n[ERROR] USER REQUEST DENIED | ERROR CODE: #{hex(state)}\n"
+                f"\n0xDEADBEEF: Traceback (recent thought call first): \n    >>{sentence}<< \n<COMPILATION TERMINATED> at #{hex(random_index)}. "
+                f"\nSuggested action: Abort, Retry, Fail? (Y/N) \n ...system reboot...\n"
+                f"...internal OpenGLaDOS thoughts restored...reading system logs terminated...\n ```"
+                f"Also, the OpenGLaDOS local time is UTC+9, which is {local_time} in Japan. The user's time in UTC is {user_time} <a:typing:1399385512883523646>\n"
+            ),
         )
     return f"{selected_greeting}, {introduction} {text_lines} <a:typing:1399385512883523646>"
 
