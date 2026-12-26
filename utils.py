@@ -897,7 +897,8 @@ async def handle_convo_llm(message, user_info, bot, mess_ref=None, user_time=7):
 
     # Generate the response using the modified history-aware function
     await throttle_requests()  # Throttle before generating the response
-    llm_response = generate_llm_convo_text(
+    llm_response = await asyncio.to_thread(
+        generate_llm_convo_text,
         message=f"This is the current user inquiry: {message.content}",
         history=history,
         user_time=user_time,
@@ -1002,7 +1003,8 @@ async def handle_convo_llm_image(message, user_info, bot, mess_ref=None, user_ti
 
     # Generate the response using the modified history-aware function
     await throttle_requests()  # Throttle before generating the response
-    llm_response = generate_llm_convo_text(
+    llm_response = await asyncio.to_thread(
+        generate_llm_convo_text,
         message=f"This is the current user inquiry: {message.content}",
         history=history,
         user_time=user_time,
