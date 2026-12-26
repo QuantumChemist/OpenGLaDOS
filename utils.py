@@ -900,12 +900,13 @@ async def handle_convo_llm(message, user_info, bot, mess_ref=None, user_time=7):
 
     # Generate the response using the modified history-aware function
     await throttle_requests()  # Throttle before generating the response
-    llm_response = await asyncio.to_thread(
-        generate_llm_convo_text,
-        message=f"This is the current user inquiry: {message.content}",
-        history=history,
-        user_time=user_time,
-    )
+    async with message.channel.typing():
+        llm_response = await asyncio.to_thread(
+            generate_llm_convo_text,
+            message=f"This is the current user inquiry: {message.content}",
+            history=history,
+            user_time=user_time,
+        )
 
     mention_pattern = re.compile(r"`<@!?(\d+)>`")
 
@@ -1006,12 +1007,13 @@ async def handle_convo_llm_image(message, user_info, bot, mess_ref=None, user_ti
 
     # Generate the response using the modified history-aware function
     await throttle_requests()  # Throttle before generating the response
-    llm_response = await asyncio.to_thread(
-        generate_llm_convo_text,
-        message=f"This is the current user inquiry: {message.content}",
-        history=history,
-        user_time=user_time,
-    )
+    async with message.channel.typing():
+        llm_response = await asyncio.to_thread(
+            generate_llm_convo_text,
+            message=f"This is the current user inquiry: {message.content}",
+            history=history,
+            user_time=user_time,
+        )
 
     mention_pattern = re.compile(r"`<@!?(\d+)>`")
 
@@ -1021,7 +1023,7 @@ async def handle_convo_llm_image(message, user_info, bot, mess_ref=None, user_ti
 
     try:
         llm_image = await WeightsApi().generate_image(prompt=llm_reply)
-    except asyncio.TimeoutError as e:
+    except TimeoutError as e:
         # handle a timeout specifically
         logger.error(f"Image gen request timed out: {e}")
         llm_image = None  # or some fallback
