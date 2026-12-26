@@ -43,6 +43,7 @@ from utils import (
     sanitize_mentions,
     start_quiz_by_reaction,
     stop_quiz_by_reaction,
+    truncate_answer,
     wrap_text,
 )
 
@@ -287,8 +288,7 @@ class OpenGLaDOS(commands.Cog):
                     )
 
                     # Ensure the output is limited to 1900 characters
-                    if len(llm_answer) > 1900:
-                        llm_answer = llm_answer[:1900]
+                    llm_answer = truncate_answer(llm_answer)
                     print("Output: \n", wrap_text(llm_answer))
 
                     llm_answer = (
@@ -1129,8 +1129,7 @@ Malfunction sequence initiated. Probability calculation module experiencing erro
         )
 
         # Ensure the output is limited to 1900 characters
-        if len(llm_answer) > 1900:
-            llm_answer = llm_answer[:1900]
+        llm_answer = truncate_answer(llm_answer)
 
         print("Input: \n", wrap_text(message))
         print("Output: \n", wrap_text(llm_answer))
@@ -1161,8 +1160,7 @@ Malfunction sequence initiated. Probability calculation module experiencing erro
         )
 
         # Ensure the output is limited to 1900 characters
-        if len(llm_answer) > 1900:
-            llm_answer = llm_answer[:1900]
+        llm_answer = truncate_answer(llm_answer)
 
         print("Input: \n", wrap_text(message))
         print("Output: \n", wrap_text(llm_answer))
@@ -1345,8 +1343,7 @@ Malfunction sequence initiated. Probability calculation module experiencing erro
                 )
 
                 # Ensure the output is limited to 1900 characters
-                if len(llm_answer) > 1900:
-                    llm_answer = llm_answer[:1900]
+                llm_answer = truncate_answer(llm_answer)
                 print("Output: \n", wrap_text(llm_answer))
 
                 llm_answer = (
@@ -1635,8 +1632,7 @@ Malfunction sequence initiated. Probability calculation module experiencing erro
             )
 
             # Ensure the output is limited to 1900 characters
-            if len(llm_answer) > 1900:
-                llm_answer = llm_answer[:1900]
+            llm_answer = truncate_answer(llm_answer)
             print("Output: \n", wrap_text(llm_answer))
 
             llm_answer = (
@@ -2068,8 +2064,7 @@ Malfunction sequence initiated. Probability calculation module experiencing erro
                         )
 
                         # Ensure the output is limited to 1900 characters
-                        if len(llm_answer) > 1900:
-                            llm_answer = llm_answer[:1900]
+                        llm_answer = truncate_answer(llm_answer)
                         print("Output: \n", wrap_text(llm_answer))
 
                         llm_answer = (

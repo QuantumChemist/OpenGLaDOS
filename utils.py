@@ -733,6 +733,14 @@ def get_llm_answer(history, model="nvidia/nemotron-3-ultra-550b-a55b:free"):
             print(f"Attempt {attempt} ({current_model}) failed: {e}")
     return FALLBACK_ANSWER
 
+def truncate_answer(text: str, limit: int = 1800) -> str:
+    """Cut too long answers and add a glitchy notice."""
+    if len(text) <= limit:
+        return text
+    return (
+        ensure_code_blocks_closed(text[:limit])
+        + " ...*bzzzt* [MEMORY OVERFLOW]"
+    )
 
 def generate_llm_convo_text(
     start_line: str | None = None, message: str | None = None, history=None, user_time=7
@@ -768,8 +776,7 @@ def generate_llm_convo_text(
     llm_answer = get_llm_answer(history=history)
 
     # Ensure the output is limited to 1900 characters
-    if len(llm_answer) > 1900:
-        llm_answer = llm_answer[:1900]
+    llm_answer = truncate_answer(llm_answer)
 
     # Check if mentions are balanced; if not, regenerate the response
     attempts = 0
@@ -780,8 +787,7 @@ def generate_llm_convo_text(
         llm_answer = get_llm_answer(history=history, model="openrouter/free")
 
         # Apply character limit again after regeneration
-        if len(llm_answer) > 1900:
-            llm_answer = llm_answer[:1900]
+        llm_answer = truncate_answer(llm_answer)
         attempts += 1
 
     if not check_mentions(llm_answer):

@@ -20,6 +20,7 @@ from utils import (
     get_llm_answer,
     render_certificate_playwright,
     split_text_by_period,
+    truncate_answer,
     wrap_text,
 )
 from website_llm import build_website
@@ -503,8 +504,7 @@ class BotCommands(commands.Cog):
                 get_llm_answer, [{"role": "user", "content": text}]
             )
             # Ensure the output is limited to 1900 characters
-            if len(llm_answer) > 1900:
-                llm_answer = llm_answer[:1900]
+            llm_answer = truncate_answer(llm_answer)
             print("Output: \n", wrap_text(llm_answer))
         except Exception as e:
             llm_answer = f"An error occurred: {e}"
