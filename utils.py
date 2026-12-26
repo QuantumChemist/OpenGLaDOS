@@ -780,7 +780,7 @@ def generate_llm_convo_text(
             llm_answer = llm_answer[:1900]
         attempts += 1
 
-    if attempts >= max_attempts:
+    if not check_mentions(llm_answer):
         print("Max attempts reached.")
         llm_answer = (
             f"*system interrupted*...*memory lost* ... Uhh what was I saying? ... *bzzzt*...*bzzzt*... "
