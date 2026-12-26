@@ -763,7 +763,6 @@ def generate_llm_convo_text(
     # Invoke the model with the user's prompt and history
     llm_answer = get_llm_answer(history=history)
 
-
     # Ensure the output is limited to 1900 characters
     if len(llm_answer) > 1900:
         llm_answer = llm_answer[:1900]
