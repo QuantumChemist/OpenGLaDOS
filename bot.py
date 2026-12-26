@@ -1,60 +1,61 @@
-import os
+import asyncio
 import io
+import os
+import random
 import re
+import time as t
+from datetime import datetime, time, timedelta, timezone
+from html import escape
+
 import chess
 import discord
 import requests
 from bs4 import BeautifulSoup
-from google.cloud import translate_v2 as translate
-from discord.ext import commands, tasks
 from discord import app_commands
+from discord.ext import commands, tasks
 from dotenv import load_dotenv
-import asyncio
-import random
-from html import escape
-import time as t
-from datetime import time, timedelta, datetime, timezone
+from google.cloud import translate_v2 as translate
 from pymatgen.core import Element
+
 from utils import (
-    bot_description,
-    fetch_chat_completion,
-    ensure_code_blocks_closed,
-    get_llm_answer,
-    wrap_text,
-    fetch_random_gif,
-    fetch_random_fact,
-    fetch_french_fact,
-    command_definitions,
-    handle_convo_llm,
-    handle_convo_llm_image,
-    give_access_to_test_chambers,
-    start_quiz_by_reaction,
-    stop_quiz_by_reaction,
-    handle_conversation,
-    replace_mentions_with_display_names,
-    generate_plot,
-    calculate_accuracy,
-    calculate_wpm,
-    sanitize_mentions,
-    create_cat_error_embed,
-    create_screenshot_with_wkhtmltoimage,
-    anti_spam,
     OPENGLADOS_MESSAGES,
-    TYPING_TEST_SENTENCES,
     TURING_FEEDBACK,
     TURING_QUESTIONS,
+    TYPING_TEST_SENTENCES,
+    anti_spam,
+    bot_description,
+    calculate_accuracy,
+    calculate_wpm,
+    command_definitions,
+    create_cat_error_embed,
+    create_screenshot_with_wkhtmltoimage,
+    ensure_code_blocks_closed,
+    fetch_french_fact,
+    fetch_random_fact,
+    fetch_random_gif,
+    generate_plot,
+    get_llm_answer,
+    give_access_to_test_chambers,
+    handle_conversation,
+    handle_convo_llm,
+    handle_convo_llm_image,
+    replace_mentions_with_display_names,
+    sanitize_mentions,
+    start_quiz_by_reaction,
+    stop_quiz_by_reaction,
+    wrap_text,
 )
 
 # Conditional import for testing
 if os.getenv("PYTEST_RUNNING"):
-    from unittest.mock import Mock
     import sys
+    from unittest.mock import Mock
 
     sys.modules["variables"] = Mock()
     sys.modules["variables"].WHITELIST_GUILDS_ID = []
     sys.modules["variables"].BLACKLIST_USERS_ID = []
 else:
-    from variables import WHITELIST_GUILDS_ID, BLACKLIST_USERS_ID  # noqa: F401
+    from variables import BLACKLIST_USERS_ID, WHITELIST_GUILDS_ID  # noqa: F401
 
 # Directory to save screenshots
 SCREENSHOTS_DIR = "screenshots"

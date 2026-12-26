@@ -17,7 +17,6 @@ from github import Github, GithubIntegration, UnknownObjectException
 from utils import (
     create_cat_error_embed,
     ensure_code_blocks_closed,
-    fetch_chat_completion,
     get_llm_answer,
     render_certificate_playwright,
     split_text_by_period,
