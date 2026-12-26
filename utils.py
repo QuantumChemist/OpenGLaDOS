@@ -437,7 +437,7 @@ async def render_certificate_playwright(url: str, output_path: str):
 def fetch_chat_completion(
     history,
     model: str = "nvidia/nemotron-3-ultra-550b-a55b:free",  # Default to 100% Free Google model
-    max_tokens=475,
+    max_tokens=1500,
     text="Your initial text here",
 ):
     # Add the assistant's initial message to the beginning of the history
@@ -769,7 +769,7 @@ def generate_llm_convo_text(
 
     # Check if mentions are balanced; if not, regenerate the response
     attempts = 0
-    max_attempts = 5
+    max_attempts = 3
     # Loop to check for unbalanced mentions
     while not check_mentions(llm_answer) and attempts < max_attempts:
         print("Unbalanced mentions detected, regenerating response.")
