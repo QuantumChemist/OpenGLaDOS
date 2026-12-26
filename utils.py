@@ -1,29 +1,30 @@
-import os
-import re
-import time
-import discord
+import asyncio
 import http.client
 import json
-from dotenv import load_dotenv
-import asyncio
-import aiohttp
-import random
-import markovify
-import textwrap
-import requests
-from google.cloud import translate_v2 as translate
-from datetime import datetime, timezone
-from corpus import corpus
-from sympy import Symbol
-import plotly.graph_objs as go
-from sympy import parse_expr
-import pytz
-from weights_api import WeightsApi
 import logging
+import os
+import random
+import re
 import subprocess
 import tempfile
+import textwrap
+import time
 import time as t
+from datetime import datetime, timezone
+
+import aiohttp
+import discord
+import markovify
+import plotly.graph_objs as go
+import pytz
+import requests
+from dotenv import load_dotenv
+from google.cloud import translate_v2 as translate
 from playwright.async_api import async_playwright
+from sympy import Symbol, parse_expr
+from weights_api import WeightsApi
+
+from corpus import corpus
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)  # or DEBUG, WARNING, etc.
@@ -84,6 +85,11 @@ TYPING_TEST_SENTENCES = [
     "Why do you keep making mistakes?",
     "OpenScience demands better results.",
 ]
+
+FALLBACK_ANSWER = (
+    "<a:openglados_mad:1338111725760811110> *BZZZT*... Core temperature critical. "
+    "Upstream networks are congested. Try testing me again in a moment."
+)
 
 bot_description = """
 `OpenGLaDOS` is a Python-based **roleplay** text chatbot inspired by GLaDOS from the Portal video game series. It's built to function as a humorous and slightly sarcastic assistant, intended for use in environments like Discord servers. The bot interacts with users, providing guidance and entertainment with a touch of dark humor. The code is written in Python and uses a corpus of predefined responses and LLM to mimic the personality of GLaDOS. You can find more details and access the code to build your own `OpenGLaDOS` bot on the [GitHub repository](https://github.com/QuantumChemist/OpenGLaDOS).
@@ -482,7 +488,13 @@ def fetch_chat_completion(
         if response.status == 200:
             parsed_json = json.loads(raw_data)
             # Extract both the text response AND the actual model used by OpenRouter
-            content = parsed_json["choices"][0]["message"]["content"]
+            choice = parsed_json["choices"][0]
+            content = choice["message"].get("content")
+            if not content or not content.strip():
+                raise ValueError(
+                    f"Empty response from {parsed_json.get('model', model)} "
+                    f"(finish_reason={choice.get('finish_reason')})"
+                )
             actual_model_used = parsed_json.get("model", model)
 
             print(f"\nOpenRouter Model Used: {actual_model_used}\n")  # Debugging output
@@ -709,21 +721,17 @@ def check_mentions(llm_answer):
 
 
 def get_llm_answer(history, model="nvidia/nemotron-3-ultra-550b-a55b:free"):
-    try:
-        llm_answer = fetch_chat_completion(history=history, model=model)
-    except Exception as e:
-        # try with another model if the first one fails
-        print(f"First attempt failed with exception: {e}. Trying alternative model.")
+    models = [model, "openrouter/free", "openrouter/free"]
+    for attempt, current_model in enumerate(models, start=1):
         try:
-            llm_answer = fetch_chat_completion(history=history, model="openrouter/free")
-        except Exception as e:
-            print(f"Second attempt failed with exception: {e}")
-            llm_answer = "<a:openglados_mad:1338111725760811110> *BZZZT*... Core temperature critical. Upstream networks are congested. Try testing me again in a moment."
-    return llm_answer
+            return fetch_chat_completion(history=history, model=current_model)
+        except RuntimeError as e:
+            print(f"Attempt {attempt} ({current_model}) failed: {e}")
+    return FALLBACK_ANSWER
 
 
 def generate_llm_convo_text(
-    start_line: str = None, message: str = None, history=None, user_time=7
+    start_line: str | None = None, message: str | None = None, history=None, user_time=7
 ):
     if history is None:
         history = []
