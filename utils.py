@@ -10,7 +10,7 @@ import tempfile
 import textwrap
 import time
 import time as t
-from datetime import datetime, timezone, UTC
+from datetime import UTC, datetime
 
 import aiohttp
 import discord
