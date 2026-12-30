@@ -872,7 +872,7 @@ class BotCommands(commands.Cog):
 
         if trophy_arg is None:
             # Send the trophy URL to owner
-            trophy_url = "http://localhost:8080/?username=QuantumChemist&column=-1&theme=discord&no-bg=true"
+            trophy_url = "http://localhost:8080/?username=QuantumChemist&column=-1&theme=discord&no-bg=true&rank=SECRET,SSS,SS,S,AAA,AA,A"
             # Save to a local file
             local_file = "trophy.svg"
             username = "QuantumChemist"
