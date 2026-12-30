@@ -733,14 +733,13 @@ def get_llm_answer(history, model="nvidia/nemotron-3-ultra-550b-a55b:free"):
             print(f"Attempt {attempt} ({current_model}) failed: {e}")
     return FALLBACK_ANSWER
 
+
 def truncate_answer(text: str, limit: int = 1800) -> str:
     """Cut too long answers and add a glitchy notice."""
     if len(text) <= limit:
         return text
-    return (
-        ensure_code_blocks_closed(text[:limit])
-        + " ...*bzzzt* [MEMORY OVERFLOW]"
-    )
+    return ensure_code_blocks_closed(text[:limit]) + " ...*bzzzt* [MEMORY OVERFLOW]"
+
 
 def generate_llm_convo_text(
     start_line: str | None = None, message: str | None = None, history=None, user_time=7
